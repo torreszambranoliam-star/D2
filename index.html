@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Toallín Integrales Directas</title>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js"></script>
+    <style>
+        :root { --paper-texture: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="4" height="4" viewBox="0 0 4 4"%3E%3Cpath fill="%23000000" fill-opacity="0.05" d="M1 3h1v1H1V3zm2-2h1v1H3V1z"%3E%3C/path%3E%3C/svg%3E'); --toallin-blue: #7AC5CD; --toallin-stripe: #E0F7FA; --towel-dark: #5F9EA0; --sp-red: #ED1C24; --sp-black: #231F20; --bg-sky: #4DD0E1; --bg-mountain: #D7CCC8; --bg-snow: #FFFFFF; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; font-weight: bold; }
+        body { background-color: var(--bg-sky); background-image: var(--paper-texture); overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; perspective: 1000px; padding: 10px; }
+        .sp-background { position: absolute; width: 110%; height: 110%; top: -5%; left: -5%; z-index: -1; animation: bgMove 20s linear infinite alternate; }
+        .mountain { position: absolute; bottom: 30%; width: 0; height: 0; border-left: 150px solid transparent; border-right: 150px solid transparent; border-bottom: 300px solid var(--bg-mountain); filter: drop-shadow(5px 5px 0 rgba(0,0,0,0.2)); }
+        .mountain::after { content: ''; position: absolute; top: 0; left: -50px; width: 0; height: 0; border-left: 50px solid transparent; border-right: 50px solid transparent; border-bottom: 100px solid var(--bg-snow); }
+        .m1 { left: 10%; transform: scale(1.2); } .m2 { left: 40%; transform: scale(1.5); bottom: 25%; } .m3 { left: 70%; transform: scale(1.1); }
+        .snow-floor { position: absolute; bottom: 0; width: 100%; height: 35%; background-color: var(--bg-snow); border-top: 8px solid var(--sp-black); }
+        .towelie-machine { background-color: var(--toallin-blue); background-image: var(--paper-texture); width: 100%; max-width: 320px; height: 90vh; max-height: 500px; border: 8px solid var(--sp-black); border-radius: 12px; position: relative; box-shadow: 10px 10px 0 rgba(0,0,0,0.3); display: flex; flex-direction: column; overflow: hidden; animation: towelieFloat 4s ease-in-out infinite, paperFlap 0.5s linear infinite; }
+        .trippy-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, rgba(255,0,255,0.3) 0%, rgba(0,255,255,0.3) 100%); z-index: 10; opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+        .towel-stripe { height: 15px; background-color: var(--toallin-stripe); border-top: 4px solid var(--towel-dark); border-bottom: 4px solid var(--towel-dark); position: absolute; width: 100%; }
+        .stripe-top { top: 20px; } .stripe-bottom { bottom: 20px; }
+        .face { height: 90px; display: flex; justify-content: center; align-items: center; position: relative; margin-top: 45px; z-index: 5; }
+        .eye-socket { width: 45px; height: 60px; background-color: white; border: 5px solid var(--sp-black); border-radius: 50%; position: relative; margin: 0 10px; overflow: hidden; box-shadow: inset 0 0 10px var(--sp-red); transition: box-shadow 0.3s; }
+        .pupil { width: 10px; height: 10px; background-color: black; border-radius: 50%; position: absolute; top: 40%; left: 40%; animation: lookAround 5s infinite; }
+        .mouth { width: 30px; height: 8px; background-color: var(--sp-black); border-radius: 4px; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); transition: height 0.2s; }
+        .console { background-color: var(--sp-black); margin: 10px; padding: 12px; border-radius: 6px; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; z-index: 5; border: 3px solid var(--towel-dark); }
+        .screen-text { color: #39FF14; font-size: 11px; text-align: center; margin-bottom: 8px; text-shadow: 0 0 5px #39FF14; }
+        input[type="text"] { width: 100%; padding: 10px; background-color: #111; border: 2px solid #333; color: white; font-size: 15px; text-align: center; outline: none; margin-bottom: 10px; }
+        input[type="text"]:focus { border-color: var(--bg-sky); animation: inputPulse 1s infinite; }
+        button { width: 100%; padding: 12px; background-color: var(--sp-red); color: white; border: 3px solid #8B0000; border-radius: 4px; font-size: 14px; cursor: pointer; position: relative; top: 0; text-transform: uppercase; }
+        button:active { top: 3px; }
+        .result-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.95); z-index: 20; display: none; flex-direction: column; padding: 15px; color: white; opacity: 0; transform: scale(0.5) rotateY(180deg); transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .result-overlay.active { display: flex; opacity: 1; transform: scale(1) rotateY(0deg); }
+        .close-btn { position: absolute; top: 5px; right: 10px; color: var(--sp-red); cursor: pointer; font-size: 22px; }
+        .final-result { font-size: 16px; color: var(--toallin-blue); text-align: center; margin-top: 15px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px dashed white; word-wrap: break-word; animation: rainbowText 3s infinite; }
+        .steps-container { overflow-y: auto; flex-grow: 1; font-size: 11px; line-height: 1.4; padding-right: 5px; }
+        .step-line { margin-bottom: 8px; opacity: 0; transform: translateX(-20px); }
+        .step-title { color: #39FF14; margin-top: 10px; border-bottom: 1px solid #39FF14; }
+        @keyframes bgMove { 0% { transform: translate(0, 0); } 100% { transform: translate(-2%, -2%); } }
+        @keyframes towelieFloat { 0%, 100% { transform: translateY(0) rotateX(0deg); } 50% { transform: translateY(-10px) rotateX(3deg); } }
+        @keyframes paperFlap { 0%, 100% { clip-path: polygon(0% 0%, 100% 1%, 99% 99%, 1% 100%); } 25% { clip-path: polygon(1% 1%, 99% 0%, 100% 100%, 0% 99%); } 50% { clip-path: polygon(0% 2%, 100% 0%, 98% 98%, 2% 100%); } 75% { clip-path: polygon(1% 0%, 98% 1%, 100% 99%, 0% 98%); } }
+        @keyframes lookAround { 0%, 10%, 100% { transform: translate(0, 0); } 15%, 25% { transform: translate(-5px, 2px); } 30%, 50% { transform: translate(5px, -2px); } 55%, 65% { transform: translate(0, -3px); } }
+        @keyframes eyesCrazy { 0% { transform: scale(1); filter: hue-rotate(0deg); } 50% { transform: scale(1.2); filter: hue-rotate(180deg); } 100% { transform: scale(1); filter: hue-rotate(360deg); } }
+        @keyframes inputPulse { 0% { box-shadow: 0 0 0 rgba(77, 208, 225, 0.4); } 50% { box-shadow: 0 0 10px rgba(77, 208, 225, 0.8); } 100% { box-shadow: 0 0 0 rgba(77, 208, 225, 0.4); } }
+        @keyframes rainbowText { 0% { color: #ff0000; } 20% { color: #ff00ff; } 40% { color: #0000ff; } 60% { color: #00ffff; } 80% { color: #00ff00; } 100% { color: #ffff00; } }
+        @keyframes stepIn { to { opacity: 1; transform: translateX(0); } }
+        .is-calculating .eye-socket { animation: eyesCrazy 0.3s infinite linear; box-shadow: inset 0 0 20px var(--sp-red), 0 0 10px var(--sp-red); }
+        .is-high .trippy-overlay { opacity: 1; animation: rainbowText 5s infinite; }
+        .is-talking .mouth { height: 18px; animation: mouthTalk 0.2s infinite alternate; }
+        @keyframes mouthTalk { 0% { height: 8px; border-radius: 4px; } 100% { height: 18px; border-radius: 50%; } }
+        .steps-container::-webkit-scrollbar { width: 4px; }
+        .steps-container::-webkit-scrollbar-thumb { background: var(--toallin-blue); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="sp-background"><div class="mountain m1"></div><div class="mountain m2"></div><div class="mountain m3"></div><div class="snow-floor"></div></div>
+
+    <div class="towelie-machine" id="towelieBody">
+        <div class="trippy-overlay"></div>
+        <div class="towel-stripe stripe-top"></div><div class="towel-stripe stripe-bottom"></div>
+
+        <div class="face">
+            <div class="eye-socket"><div class="pupil"></div></div>
+            <div class="eye-socket"><div class="pupil"></div></div>
+            <div class="mouth" id="mouth"></div>
+        </div>
+
+        <div class="console">
+            <div class="screen-text">
+                [ MOTOR DIRECTO PRO ]<br>Ej: 3x^2 + cos(x)
+            </div>
+            <input type="text" id="funcionInput" placeholder="Ej: 3x^2 + cos(x)" autocomplete="off">
+            <button onclick="iniciarCalculo()">¡Integrar!</button>
+        </div>
+
+        <div class="result-overlay" id="resultOverlay">
+            <div class="close-btn" onclick="cerrarResultados()">[X]</div>
+            <div class="final-result" id="finalResult">∫f(x)dx = ?</div>
+            <div class="steps-container" id="stepsContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const towelieBody = document.getElementById('towelieBody');
+        const overlay = document.getElementById('resultOverlay');
+        const stepsContainer = document.getElementById('stepsContainer');
+
+        function limpiarSintaxis(input) {
+            let limpio = input.toLowerCase().replace(/\s+/g, '');
+            limpio = limpio.replace(/\*\*/g, '^');
+            limpio = limpio.replace(/sen/g, 'sin');
+            limpio = limpio.replace(/(\d)([a-z\(])/g, "$1*$2");
+            limpio = limpio.replace(/x(sin|cos|tan|log|ln)/g, "x*$1");
+            limpio = limpio.replace(/\)([\w\(])/g, ")*$1");
+            return limpio;
+        }
+
+        function iniciarCalculo() {
+            let rawInput = document.getElementById('funcionInput').value;
+            if(!rawInput.trim()) return;
+
+            towelieBody.classList.add('is-calculating', 'is-talking');
+            overlay.classList.remove('active');
+            setTimeout(() => { procesarIntegracion(rawInput); }, 1500); 
+        }
+
+        function procesarIntegracion(rawInput) {
+            let limpio = limpiarSintaxis(rawInput);
+            let funcNerdamer = limpio.replace(/ln/g, 'log');
+            let pasos = [];
+
+            pasos.push({ text: `▶ Función detectada: ∫ (${limpio.replace(/\*/g, '')}) dx`, type: 'title' });
+
+            try {
+                let integral = nerdamer('integrate(' + funcNerdamer + ', x)').toString().replace(/log/g, 'ln');
+                
+                pasos.push({ text: `1. Analizamos la función base f(x) = ${limpio.replace(/\*/g, '')}`, type: 'normal' });
+                pasos.push({ text: "2. Verificamos tablas estándar de integración (regla de potencias, trigonométricas, etc).", type: 'normal' });
+                pasos.push({ text: `3. Integramos los términos para obtener: ${integral}`, type: 'normal' });
+                pasos.push({ text: "4. Regla de oro: Sumar la constante '+ C'.", type: 'normal' });
+
+                mostrarResultadosAnimados(integral + " + C", pasos);
+            } catch (e) {
+                // AQUÍ MUESTRO EL ERROR REAL DEL SISTEMA PARA QUE NUNCA VOLEMOS A CIEGAS
+                pasos.push({ text: "❌ ERROR DEL MOTOR MATEMÁTICO.", type: 'title' });
+                pasos.push({ text: `Error de la máquina: ${e.message}`, type: 'normal' });
+                pasos.push({ text: `Sintaxis procesada: ${funcNerdamer}`, type: 'normal' });
+                mostrarResultadosAnimados("ERROR", pasos);
+            }
+        }
+
+        function mostrarResultadosAnimados(finalRes, pasosArray) {
+            towelieBody.classList.remove('is-calculating');
+            if(finalRes !== "ERROR") towelieBody.classList.add('is-high'); else towelieBody.classList.remove('is-high');
+            document.getElementById('finalResult').innerText = finalRes !== "ERROR" ? "Resultado:\n" + finalRes : "¡Ay, me crasheé!";
+            stepsContainer.innerHTML = '';
+            overlay.classList.add('active');
+            pasosArray.forEach((pasoObj, index) => {
+                const p = document.createElement('p');
+                p.className = pasoObj.type === 'title' ? 'step-line step-title' : 'step-line';
+                p.innerText = pasoObj.text;
+                p.style.animation = "stepIn 0.3s ease forwards " + (0.3 + index * 0.15) + "s";
+                stepsContainer.appendChild(p);
+            });
+            setTimeout(() => { towelieBody.classList.remove('is-talking'); }, (pasosArray.length * 150) + 800);
+        }
+
+        function cerrarResultados() { overlay.classList.remove('active'); towelieBody.classList.remove('is-high', 'is-talking'); }
+        document.getElementById('funcionInput').addEventListener('keypress', function (e) { if (e.key === 'Enter') iniciarCalculo(); });
+    </script>
+</body>
+</html>
